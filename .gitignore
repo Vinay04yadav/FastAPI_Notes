@@ -1,0 +1,7 @@
+# Local Python virtual environment
+/fastapienv/
+
+# Python-generated files
+__pycache__/
+*.py[cod]
+FastAPI+Slides.pdf
