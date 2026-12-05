@@ -149,3 +149,12 @@ async def update_book(updated_book=Body()):
 # It avoids manually maintaining a counter inside a for loop.
 # Syntax: enumerate(iterable, start=0)
 # By default, indexing starts from 0, but we can change it using start.
+
+
+
+@app.delete("/books/delete_book/{book_title}")
+async def delete_book(book_title: str):
+    for index, book in enumerate(BOOKS):
+        if(book['title'].casefold() == book_title.casefold()):
+            BOOKS.pop(index) # .pop() without a key raises TypeError. To remove the whole book, call .pop(index) on BOOKS list
+            break
