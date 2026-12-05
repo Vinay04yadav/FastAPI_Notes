@@ -131,3 +131,21 @@ async def create_book(new_book = Body()):
 # the example doesn’t use Body() explicitly, but new_book: Book still comes from the request body. FastAPI recognizes the Pydantic model parameter as body data, then validates it against the model.
 
 # We can write new_book: Book = Body() to make that explicit, but it’s usually unnecessary. Body() is more useful when we want to explicitly mark a simple value like str as body data
+
+@app.put("/books/update_book")
+async def update_book(updated_book=Body()):
+    for i in range(len(BOOKS)):
+        if(BOOKS[i].get('title').casefold() == updated_book.get('title').casefold()):
+            BOOKS[i] = updated_book
+            return updated_book
+
+# This thing can also be written using enumerate like: 
+# for index, book in enumerate(BOOKS):
+#     if book["title"].casefold() == updated_book["title"].casefold():
+#         BOOKS[index] = updated_book
+#         return updated_book
+
+# enumerate() returns both the index and value while iterating.
+# It avoids manually maintaining a counter inside a for loop.
+# Syntax: enumerate(iterable, start=0)
+# By default, indexing starts from 0, but we can change it using start.
