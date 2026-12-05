@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import Body, FastAPI # Body is used in POST method to get the data from the request body. FastAPI is a class which we will use to create an instance of FastAPI application.
 
 app = FastAPI()
 
@@ -98,3 +98,36 @@ async def read_author_category_by_query(book_author: str, category: str):
     return books_to_return
 
 # ex url: http://127.0.0.1:8000/books/author%20two/?category=science
+
+
+# NOTE: POST Method -> used to create data
+
+# GET cannot have a body but POST can have.
+@app.post("/books/create_book")
+async def create_book(new_book = Body()):
+    BOOKS.append(new_book)
+
+# Although in python we can put double or single quotes for string but when using POST method, use double quotes in request body.
+# since we aren't returning anything in the function, we'll see status code 200 and Response body null.
+
+# NOTE:
+# In books.py, new_book = Body() has no type or schema, so FastAPI accepts any valid JSON body—including a JSON string—and passes it to BOOKS.append(new_book). That’s why the string shows up in the list. The request succeeds with 200 because the endpoint doesn’t reject it; it returns null because the function has no return statement.
+
+# For a books API, define a model so FastAPI validates the body’s shape:
+# from pydantic import BaseModel
+
+# class Book(BaseModel):
+#     title: str
+#     author: str
+#     category: str
+
+# @app.post("/books/create_book", status_code=201)
+# async def create_book(new_book: Book):
+#     book = new_book.model_dump()
+#     BOOKS.append(book)
+#     return book
+
+# Now the request body must be an object with those fields; sending a string or omitting a required field produces a 422 validation response instead of adding it. 201 indicates a resource was created, and returning the created book gives the client a useful response. Note that BOOKS is only in memory, so changes won’t persist after the app restarts.
+# the example doesn’t use Body() explicitly, but new_book: Book still comes from the request body. FastAPI recognizes the Pydantic model parameter as body data, then validates it against the model.
+
+# We can write new_book: Book = Body() to make that explicit, but it’s usually unnecessary. Body() is more useful when we want to explicitly mark a simple value like str as body data
