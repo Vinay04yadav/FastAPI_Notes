@@ -158,3 +158,30 @@ async def delete_book(book_title: str):
         if(book['title'].casefold() == book_title.casefold()):
             BOOKS.pop(index) # .pop() without a key raises TypeError. To remove the whole book, call .pop(index) on BOOKS list
             break
+
+
+# creating a new API Endpoint that can fetch all books from a specific author using either Path parameters or Query Parameters
+
+# USING PATH PARAMETER
+# @app.get("/books/books_from_author/{book_author}")
+# async def fetch_books_from_author(book_author: str):
+#     books_to_return = []
+#     for book in BOOKS:
+#         if(book.get('author').casefold() == book_author.casefold()):
+#             books_to_return.append(book)
+
+#     return books_to_return
+
+# USING QUERY PARAMETER
+@app.get("/books/books_from_author/")
+async def fetch_books_from_author(book_author: str):
+    books_to_return = []
+    for book in BOOKS:
+        if(book.get('author').casefold() == book_author.casefold()):
+            books_to_return.append(book)
+
+    return books_to_return
+
+# THIS WILL CAUSE ONE ISSUE BECAUSE THIS ROUTE WILL TRY TO MATCH IT WITH books/{book_author}/ BECAUSE IT IS WRITTEN BEFORE THIS ONE, book_author WILL BECOME books_from_author and IT WILL EXPECT ANOTHER PARAMETER AS WELL SINCE WE ARE USING THAT IN THE ABOVE ONE, TO NOT FACE THIS WE CAN PUT THIS FUNCTION BEFORE THAT ONE.
+
+# NOTE: always put smaller api endpoints before the larger ones (the ones taking more parameters should come later than the shorter ones)
