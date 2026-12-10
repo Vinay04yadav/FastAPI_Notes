@@ -1,6 +1,7 @@
-from fastapi import FastAPI, Body, Path, Query # Path is a way to validate path parameters and Query for query parameters
+from fastapi import FastAPI, Body, Path, Query, HTTPException # Path is a way to validate path parameters and Query for query parameters, HTTPException to handle HTTP exceptions (HTTP exception is something that we have to raise withing our methods, which will cancel the functionality of our method and return a message in status code back to our user.)
 from pydantic import BaseModel, Field
 from typing import Optional
+from starlette import status # Fastapi works using starlette so it comes with fastAPI and status helps us to return status codes on successful executions.
 
 app = FastAPI()
 
@@ -31,19 +32,22 @@ BOOKS = [
     Book(6, "HP3", "Author 4", "Book Description 3", 4, 2020),
 ]
 
-@app.get("/books")
+@app.get("/books", status_code=status.HTTP_200_OK)
 async def read_all_books():
     return BOOKS
 
 # searching book by id
-@app.get("/books/{book_id}")
+@app.get("/books/{book_id}", status_code=status.HTTP_200_OK)
 async def read_book(book_id: int = Path(gt=0)):
     for book in BOOKS:
         if(book.id == book_id):
             return book
 
+    # If the book is not found, the user has put wrong id, we need to throw 404 status code telling that client has sent a wrong request.
+    raise HTTPException(status_code=404, detail="Item not found")
+
 # filtering books by rating
-@app.get("/books/")
+@app.get("/books/", status_code=status.HTTP_200_OK)
 async def read_book_by_rating(book_rating: int = Query(gt=-1, lt=6)):
     books_to_return = []
     for book in BOOKS:
@@ -53,7 +57,7 @@ async def read_book_by_rating(book_rating: int = Query(gt=-1, lt=6)):
     return books_to_return
 
 # filtering by publishDate
-@app.get("/books/publish-date/")
+@app.get("/books/publish-date/", status_code=status.HTTP_200_OK)
 async def read_book_by_publish_date(book_published: int = Query(gt=2000, lt=2027)):
     books_to_return = []
     for book in BOOKS:
@@ -107,7 +111,7 @@ def find_book_id(book: Book):
 
     return book
 
-@app.post("/create-book")
+@app.post("/create-book", status_code=status.HTTP_201_CREATED)
 async def create_book(book_request: BookRequest):
     # BOOKS.append(book_request) # by directly doing this the type of book_request is BookRequest but we need to keep Book type everywhere so what we will do is dump the BookRequest data into Book.
     new_book = Book(**book_request.model_dump())
@@ -117,17 +121,28 @@ async def create_book(book_request: BookRequest):
     return new_book
 
 
-@app.put("/books/update-book")
+@app.put("/books/update-book", status_code=status.HTTP_204_NO_CONTENT) # we are not returning anything in this, 204 basically means what user had asked is done.
 async def update_book(book: BookRequest):
+    book_changed = False
     for i in range(len(BOOKS)):
         if(BOOKS[i].id == book.id):
             BOOKS[i] = book
-            return
+            book_changed = True
+
+    if not book_changed:
+        raise HTTPException(status_code=404, detail="Item not found")
 
 
-@app.delete("/books/{book_id}")
+@app.delete("/books/{book_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_book(book_id: int = Path(gt=0)):
+    book_changed = False
     for i in range(len(BOOKS)):
         if(BOOKS[i].id == book_id):
             BOOKS.pop(i)
+            book_changed = True
             break
+
+    if not book_changed:
+        raise HTTPException(status_code=404, detail="Item not found")
+
+# NOTE: Without these http exceptions, if the id doesn't match or something, the status code will be 200 only because the function executed, with these exceptions we are rasing the right exceptions with right status codes.
