@@ -8,6 +8,7 @@ from database import engine, sessionLocal
 from typing import Annotated
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
+from routers import auth
 
 
 app = FastAPI()
@@ -16,6 +17,8 @@ models.Base.metadata.create_all(bind=engine) # this will create the table in dat
 # NOTE: This will only run when todos.db doesn't exist, if it's there it wont execute. hence if we make additions to our model then it won't run automatically since db file is already there.
 
 # After running main file till here, todos.db will be created (uvicorn main:app --reload)
+
+app.include_router(auth.router) # This is how we include the router in our main app instance.
 
 
 def get_db():
