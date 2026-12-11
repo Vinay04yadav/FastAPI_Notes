@@ -5,7 +5,7 @@ from sqlalchemy.orm import sessionmaker # sessionmaker is a function that create
 from sqlalchemy.ext.declarative import declarative_base
 
 # 1. give a URL
-SQLALCHEMY_DATABASE_URL = 'sqlite:///./todos.db' # for now we are using sqlite, this url is going to be used to be able to create a location of this database on our fastAPI application.
+SQLALCHEMY_DATABASE_URL = 'sqlite:///./todosapp.db' # for now we are using sqlite, this url is going to be used to be able to create a location of this database on our fastAPI application. This db has two tables one for users and one for todos.
 
 # 2. create a database engine
 # a database engine is something that we can use to be able to open up a connection and be able to use our database.

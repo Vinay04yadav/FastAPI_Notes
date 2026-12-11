@@ -7,4 +7,4 @@ __pycache__/
 FastAPI+Slides.pdf
 
 # Local Todo SQLite database
-/TodoApp/todos.db
+/TodoApp/todosapp.db
