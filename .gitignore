@@ -5,3 +5,6 @@
 __pycache__/
 *.py[cod]
 FastAPI+Slides.pdf
+
+# Local Todo SQLite database
+/TodoApp/todos.db
