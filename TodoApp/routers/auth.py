@@ -1,7 +1,12 @@
-from fastapi import APIRouter # APIRouter will help us to route from main to auth
+from fastapi import APIRouter, Depends # APIRouter will help us to route from main to auth
 from pydantic import BaseModel, Field
 from models import Users
 from passlib.context import CryptContext # for encrypting and hashing passwords
+from database import sessionLocal
+from sqlalchemy.orm import Session
+from typing import Annotated
+from starlette import status
+from fastapi.security import OAuth2PasswordRequestForm
 
 # app = FastAPI() # Here we are creating a different instance of fastAPI but this is not feasible, we won't be able to access our todo endpoints if we run this one and if we run todo instance then won't be able to access auth endpoints.
 # To handle this thing we will use APIRouter which is a class that allows us to create a router for our endpoints. We will create a router for our auth endpoints and then we will include this router in our main app instance. (routing basically)
@@ -14,6 +19,18 @@ bcrypt_context = CryptContext(schemes=['bcrypt'], deprecated='auto')
 # schemes=["bcrypt"] — use bcrypt when hashing passwords.
 # deprecated="auto" — automatically mark older schemes as deprecated if you later add newer schemes.
 
+def get_db():
+    db = sessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+# NOTE: The code before finally is executed before the response and finally is executed after the response has been delivered.
+# This thing makes fastAPI fast and safe since it only opens a db connection when required and closes as soon as the purpose is served.
+
+db_dependency = Annotated[Session, Depends(get_db)]
+
 # Adding pydantic class to do validation while creating new user.
 class CreateUserRequest(BaseModel):
     username: str
@@ -25,8 +42,17 @@ class CreateUserRequest(BaseModel):
 
     # We have left ID since it will be handled by alchemy and also the "active" thing is true by default.
 
-@router.post("/auth")
-async def create_user(create_user_request: CreateUserRequest):
+def authenticate_user(username: str, password: str, db):
+    user = db.query(Users).filter(Users.username == username).first()
+    if not user:
+        return False
+    if not bcrypt_context.verify(password, user.hashed_password):
+        return False
+    return True
+
+
+@router.post("/auth", status_code=status.HTTP_201_CREATED)
+async def create_user(db: db_dependency, create_user_request: CreateUserRequest):
     create_user_model = Users(
         username = create_user_request.username,
         email = create_user_request.email,
@@ -37,6 +63,19 @@ async def create_user(create_user_request: CreateUserRequest):
         is_active = True
     )
 
-    return create_user_model
+    db.add(create_user_model)
+    db.commit()
 
     # Here we couldn't simply use model.dump since our Users model has hashed_password and in pydantic it's password. hence done in this way.
+
+
+# User authentication part, where user will fill the details and he'll be checked.
+# OAuth2PasswordRequestForm parses the login request as application/x-www-form-urlencoded data and provides fields such as username and password. FastAPI uses it to show a login form in Swagger UI, so we can test authentication without building a frontend.
+# Depends() tells FastAPI to create and inject the OAuth2PasswordRequestForm dependency automatically. It has no argument because OAuth2PasswordRequestForm itself is the callable dependency.
+@router.post("/token")
+async def login_for_access_token(form_data: Annotated[OAuth2PasswordRequestForm, Depends()], db: db_dependency):
+    user = authenticate_user(form_data.username, form_data.password, db)
+    if not user:
+        return "Failed Authentication"
+
+    return "Successful Authentication"
