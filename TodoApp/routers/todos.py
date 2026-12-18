@@ -7,6 +7,7 @@ from database import sessionLocal
 from typing import Annotated
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
+from .auth import get_current_user
 
 
 router = APIRouter()
@@ -34,6 +35,8 @@ db_dependency = Annotated[Session, Depends(get_db)] # This is a new way of decla
 
 # Annotated combines both pieces into one reusable declaration:
 # It is not passing Session and Depends() as two separate types. It is constructing one annotated type whose base type is Session and whose metadata says how FastAPI should obtain it.
+
+user_dependency = Annotated[dict, Depends(get_current_user)]
 
 # pydantic model to validate post and put requests.
 class TodoRequest(BaseModel):
@@ -79,9 +82,16 @@ async def read_todo_by_id(db: db_dependency, todo_id: int = Path(gt=0)):
     raise HTTPException(status_code=404, detail="Todo not found")
 
 
+# FastAPI resolves dependencies before create_todo() runs.
+# user_dependency calls get_current_user(), which extracts the Bearer token, validates it, and returns {'username': ..., 'id': ...}.
+# That result is injected into user, so create_todo() only executes after authentication has succeeded. The check for user is None is defensive;
+# get_current_user normally returns a user or raises 401.
 @router.post("/todo", status_code=status.HTTP_201_CREATED)
-async def create_todo(db: db_dependency, todo_request: TodoRequest):
-    todo_model = Todos(**todo_request.model_dump())
+async def create_todo(user: user_dependency, db: db_dependency, todo_request: TodoRequest):
+    if user is None:
+        raise HTTPException(status_code=401, detail="Authentication Failed")
+
+    todo_model = Todos(**todo_request.model_dump(), owner_id=user.get("id")) # since we have added owner column as foreign key.
 
     db.add(todo_model)
     db.commit() # think of adding and commit like git. commit will actually flush everything into db
