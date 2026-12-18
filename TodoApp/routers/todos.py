@@ -48,8 +48,9 @@ class TodoRequest(BaseModel):
 
 
 @router.get("/", status_code=status.HTTP_200_OK)
-async def read_all(db: db_dependency): # equivalent to -> db: Annotated[Session, Depends(get_db)]
-    return db.query(Todos).all() 
+async def read_all(user: user_dependency, db: db_dependency): # equivalent to -> db: Annotated[Session, Depends(get_db)]
+    
+    return db.query(Todos).filter(Todos.owner_id == user.get("id")).all() 
 
 # NOTE: breakdown of return statement for understanding
 # It works from left to right:
