@@ -2,7 +2,7 @@
 from fastapi import FastAPI
 import models
 from database import engine
-from routers import auth, todos, admin
+from routers import auth, todos, admin, users
 
 
 app = FastAPI()
@@ -15,3 +15,4 @@ models.Base.metadata.create_all(bind=engine) # this will create the table in dat
 app.include_router(auth.router) # This is how we include the router in our main app instance.
 app.include_router(todos.router)
 app.include_router(admin.router)
+app.include_router(users.router)
