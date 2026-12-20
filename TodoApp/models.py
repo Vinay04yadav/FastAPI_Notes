@@ -14,6 +14,7 @@ class Users(Base):
     hashed_password = Column(String)
     is_active = Column(Boolean, default=True)
     role = Column(String)
+    phone_number = Column(String) # ADDED AFTER ALEMBIC INITIALISATION
 
 
 class Todos(Base):
