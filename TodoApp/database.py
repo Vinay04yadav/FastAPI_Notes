@@ -3,14 +3,22 @@
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker # sessionmaker is a function that creates a new session factory. A session factory is a class that can be used to create new sessions. A session is a temporary connection to the database that allows us to perform operations on the database.
 from sqlalchemy.ext.declarative import declarative_base
+from dotenv import load_dotenv
+import os
+from urllib.parse import quote_plus # quote_plus() from urllib.parse converts text into URL-safe percent-encoded text
+
+# Eg: quote_plus("p@ss/word")  # p%40ss%2Fword
+
+load_dotenv()
+postgres_pass = quote_plus(os.getenv("POSTGRES_PASSWORD"))
 
 # 1. give a URL
-SQLALCHEMY_DATABASE_URL = 'sqlite:///./todosapp.db' # for now we are using sqlite, this url is going to be used to be able to create a location of this database on our fastAPI application. This db has two tables one for users and one for todos.
+SQLALCHEMY_DATABASE_URL = f'postgresql+psycopg2://postgres:{postgres_pass}@localhost/TodoApplicationDatabase' # for now we are using sqlite, this url is going to be used to be able to create a location of this database on our fastAPI application. This db has two tables one for users and one for todos.
 
 # 2. create a database engine
 # a database engine is something that we can use to be able to open up a connection and be able to use our database.
 
-engine = create_engine(SQLALCHEMY_DATABASE_URL, connect_args={'check_same_thread' : False}) # create_engine is a function that takes in a URL and returns a database engine. The connect_args parameter is used to pass additional arguments to the database engine. In this case, we are passing check_same_thread=False because SQLite does not allow multiple threads to access the same database connection.
+engine = create_engine(SQLALCHEMY_DATABASE_URL) # create_engine is a function that takes in a URL and returns a database engine. The connect_args parameter is used to pass additional arguments to the database engine. In this case, we are passing check_same_thread=False because SQLite does not allow multiple threads to access the same database connection.
 
 # Few other connect_args that we have are 
 # {'timeout': 30} - sets the timeout for the database connection
