@@ -12,6 +12,10 @@ models.Base.metadata.create_all(bind=engine) # this will create the table in dat
 
 # After running main file till here, todos.db will be created (uvicorn main:app --reload)
 
+@app.get("/healthy")
+def health_check():
+    return {"status": "Healthy"}
+
 app.include_router(auth.router) # This is how we include the router in our main app instance.
 app.include_router(todos.router)
 app.include_router(admin.router)
