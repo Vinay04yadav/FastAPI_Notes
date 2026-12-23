@@ -136,3 +136,13 @@ def test_read_all_authenticated(test_todo):
     # assert response.json() == [] # it has to be empty since we haven't added any todos yet.
     # If testdb.db already contains todos, this will fail or not reflect a fresh test database.
     assert response.json() == [{"complete": False, "title": "Learn to code!", "description": "Need to learn everyday!", "priority": 5, "id": 1, "owner_id": 1}] # we are assuming that id will be one for newly created todo, if we don't delete the todo then this will break since id would be something different.
+
+def test_read_one_authenticated(test_todo):
+    response = client.get("/todo/1")
+    assert response.status_code == status.HTTP_200_OK
+    assert response.json() == {"complete": False, "title": "Learn to code!", "description": "Need to learn everyday!", "priority": 5, "id": 1, "owner_id": 1} # instead of list it will be a single object.
+
+def test_read_one_authenticated_not_found():
+    response = client.get("/todo/999")
+    assert response.status_code == status.HTTP_404_NOT_FOUND
+    assert response.json() == {"detail" : "Todo not found"}
