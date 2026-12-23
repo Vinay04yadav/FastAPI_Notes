@@ -7,7 +7,8 @@ from database import Base # Imports the SQLAlchemy declarative base used by mode
 from main import app # Imports the real FastAPI application, including its routers and routes.
 from fastapi.testclient import TestClient # TestClient sends simulated HTTP requests to the FastAPI app.
 import pytest
-from models import Todos
+from models import Todos, Users
+from routers.auth import bcrypt_context
 
 
 SQL_ALCHEMY_DATABASE_URL = "sqlite:///./testdb.db" # making a test database
@@ -98,3 +99,30 @@ def existing_todo():
     # Pauses fixture execution at yield.
     # Runs the test.
     # Resumes after yield to run cleanup.
+
+
+
+@pytest.fixture
+def existing_user():
+
+    db = TestingSessionLocal()
+
+    try:
+        user = Users(
+            username="VinayYadav",
+            email="vinay@mail.com",
+            hashed_password=bcrypt_context.hash("testpassword"),
+            first_name="Vinay",
+            last_name="Yadav",
+            role="admin",
+            phone_number="9876543210"
+        )
+        db.add(user)
+        db.commit()
+        yield user
+    finally:
+        db.close()
+        # cleanup
+        with engine.connect() as connection:
+            connection.execute(text("DELETE FROM users;"))
+            connection.commit()
