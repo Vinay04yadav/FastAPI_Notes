@@ -8,6 +8,7 @@ FastAPI+Slides.pdf
 
 # Local Todo SQLite database
 /TodoApp/todosapp.db
+/TodoApp/testdb.db
 
 # environment variables
 /.env
