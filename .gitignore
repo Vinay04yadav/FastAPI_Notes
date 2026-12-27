@@ -12,3 +12,6 @@ FastAPI+Slides.pdf
 
 # environment variables
 /.env
+
+# macOS metadata
+.DS_Store
