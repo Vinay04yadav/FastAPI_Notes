@@ -124,6 +124,11 @@ def render_login_page(request: Request):
     return templates.TemplateResponse(request=request, name="login.html", context={})
 
 
+@router.get("/register-page")
+def render_register_page(request: Request):
+    return templates.TemplateResponse(request=request, name="register.html", context={})
+
+
 ### Endpoints ###
 # NOTE: API/data routes return JSON or status codes for data operations.
 def authenticate_user(username: str, password: str, db):
