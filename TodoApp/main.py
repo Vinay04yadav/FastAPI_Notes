@@ -1,10 +1,11 @@
 # This is the main file having fastapi instance and db creation and stuff. endpoints are shifted to auth and todos files.
-from fastapi import FastAPI, Request # Request is used to get the request object in the endpoint function. It is used to get the request data like headers, cookies, etc.
+from fastapi import FastAPI, Request, status # Request is used to get the request object in the endpoint function. It is used to get the request data like headers, cookies, etc.
 import models
 from database import engine
 from routers import auth, todos, admin, users
 from fastapi.templating import Jinja2Templates # Jinja2 let's us use html files, DOM kind of thing in python.
 # NOTE: Jinja2 is used to build HTML pages directly on the server rather than sending raw JSON data to a separate frontend
+from fastapi.responses import RedirectResponse
 
 from fastapi.staticfiles import StaticFiles # StaticFiles is used to serve static files like css, js, images, etc. It is used to serve static files from the "static" directory.
 
@@ -15,13 +16,15 @@ models.Base.metadata.create_all(bind=engine) # this will create the table in dat
 
 # After running main file till here, todos.db will be created (uvicorn main:app --reload)
 
-templates = Jinja2Templates(directory="templates") # where our html files gonna live. since TodoApp is our working directory, we have kept just "templates", if root directory is considered then it should be "TodoApp/templates"
+# templates = Jinja2Templates(directory="templates") # where our html files gonna live. since TodoApp is our working directory, we have kept just "templates", if root directory is considered then it should be "TodoApp/templates" (this is also not required now since we arent using templating here anymore.)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 @app.get("/")
 def test(request: Request):
-    return templates.TemplateResponse(request=request, name="home.html", context={})
+    # return templates.TemplateResponse(request=request, name="home.html", context={}) # this was for stat now it's not required since we will be directing user to todos page if he has the cookie, if not then he will be on login page automatically.
+
+    return RedirectResponse(url="/todos/todo-page", status_code=status.HTTP_302_FOUND)
 
 # NOTE:
 # Think of a normal browser request:
