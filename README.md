@@ -1,6 +1,6 @@
 # FastAPI Notes
 
-This repository contains my FastAPI learning notes and example applications. I will add more notes as I continue.
+This repository contains my FastAPI learning notes and examples. It includes introductory books examples as well as a completed Todo application built with FastAPI, PostgreSQL, SQLAlchemy, Alembic, JWT authentication, Jinja templates, and pytest.
 
 ## `booksProject/`
 
@@ -16,7 +16,7 @@ This repository contains my FastAPI learning notes and example applications. I w
 
 | File | Summary |
 | --- | --- |
-| `main.py` | Creates the FastAPI application, initializes database tables, adds the health-check endpoint, and registers the auth, Todo, admin, and users routers. |
+| `main.py` | Creates the FastAPI application, initializes database tables, mounts static files, adds the root and health-check routes, and registers the auth, Todo, admin, and users routers. |
 | `database.py` | Configures the PostgreSQL SQLAlchemy engine and database sessions using environment variables. |
 | `models.py` | Defines SQLAlchemy `Users` and `Todos` models, including their columns and the Todo owner foreign key. |
 
@@ -24,11 +24,30 @@ This repository contains my FastAPI learning notes and example applications. I w
 
 | File | Summary |
 | --- | --- |
-| `auth.py` | Handles user registration, password hashing and authentication, JWT creation/validation, OAuth2 password login, and the current-user dependency. |
-| `todos.py` | Provides authenticated CRUD endpoints for Todos and limits read/update/delete operations to the current user's owned Todos. |
+| `auth.py` | Handles user registration, password hashing and authentication, JWT creation/validation, OAuth2 password login, current-user validation, and login/register page routes. |
+| `todos.py` | Provides Todo HTML page routes and authenticated CRUD API routes; page routes redirect unauthenticated users and Todo operations are limited to the current user's owned Todos. |
 | `users.py` | Provides authenticated user-profile access and endpoints for changing a password or phone number. |
 | `admin.py` | Provides role-protected admin endpoints for listing all Todos and deleting a Todo by ID. |
 | `JWT.md` | Detailed notes about JWT structure, login and request flows, access/refresh-token concepts, authorization, and security considerations. |
+
+### `TodoApp/templates/`
+
+| File | Summary |
+| --- | --- |
+| `layout.html` | Shared Jinja page layout containing common document structure and static/script includes. |
+| `navbar.html` | Shared navigation shown in the layout; authenticated state controls links and logout. |
+| `login.html` | Login form page. |
+| `register.html` | Registration form page. |
+| `todo.html` | Displays the authenticated user's Todos and links to add/edit pages. |
+| `add-todo.html` | Form for creating a Todo. |
+| `edit-todo.html` | Form for editing/deleting a Todo. |
+
+### `TodoApp/static/`
+
+| Folder | Summary |
+| --- | --- |
+| `css/` | Application and Bootstrap styles used by the Jinja pages. |
+| `js/` | Page behavior for login, registration, Todo creation/editing/deletion, cookies, and navigation. |
 
 ### `TodoApp/todoalembic/`
 
@@ -62,3 +81,4 @@ Alembic's project configuration, including the migrations directory and a non-se
 | --- | --- |
 | `requirements.txt` | Python packages used by the examples and tests, including FastAPI, SQLAlchemy, PostgreSQL driver, Alembic, Passlib, JWT, and pytest dependencies. |
 | `.gitignore` | Excludes local environments, Python cache files, environment variables, local databases, and test database files. |
+| `FastAPI+Slides.pdf` | Supporting FastAPI slide/reference material. |

@@ -80,7 +80,7 @@ async def render_todo_page(request: Request):
      try:
         user = await get_current_user(request.cookies.get("access_token"))
         if user is None:
-             return redirect_to_login
+             return redirect_to_login()
 
         return templates.TemplateResponse(request=request, name="add-todo.html", context={"user": user})
 
