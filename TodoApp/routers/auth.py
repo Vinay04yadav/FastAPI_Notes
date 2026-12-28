@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException # APIRouter will help us to route from main to auth
+from fastapi import APIRouter, Depends, HTTPException, Request # APIRouter will help us to route from main to auth
 from pydantic import BaseModel, Field
 from models import Users
 from passlib.context import CryptContext # for encrypting and hashing passwords
@@ -11,6 +11,7 @@ from jose import jwt, JWTError
 from datetime import timedelta, datetime, timezone
 import os
 from dotenv import load_dotenv
+from fastapi.templating import Jinja2Templates
 
 # app = FastAPI() # Here we are creating a different instance of fastAPI but this is not feasible, we won't be able to access our todo endpoints if we run this one and if we run todo instance then won't be able to access auth endpoints.
 # To handle this thing we will use APIRouter which is a class that allows us to create a router for our endpoints. We will create a router for our auth endpoints and then we will include this router in our main app instance. (routing basically)
@@ -62,6 +63,69 @@ class Token(BaseModel):
     access_token: str
     token_type: str
 
+
+
+templates = Jinja2Templates(directory="templates")
+
+#### UNDERSTAND ABOUT FLOW AND FRONTEND BACKEND ####
+
+# Browser
+#   |
+#   | GET /todos/todo-page
+#   v
+# FastAPI page route
+#   -> renders Jinja HTML
+#   |
+#   | HTML + static CSS/JS
+#   v
+# Browser JavaScript
+#   | fetch()/POST/PUT/DELETE
+#   v
+# FastAPI API routes
+#   -> authentication
+#   -> validation
+#   -> database
+#   -> JSON/status response
+
+
+# The frontend and backend “work differently” mainly in their response format:
+
+# Page routes generally return HTML.
+# API routes generally return JSON or 204/200/error responses.
+# Both run FastAPI/Python code and can use the same database, authentication, and business rules.
+# This is server-rendered/full-stack FastAPI:
+
+# FastAPI serves templates and static files.
+# Jinja renders HTML on the server.
+# JavaScript enhances the page and calls JSON APIs.
+
+# The alternative is a separate frontend:
+# React/Vue/another app  -> HTTP/JSON -> FastAPI API
+
+# In that architecture, FastAPI usually does not need page-rendering routes; it primarily provides API endpoints, while the frontend framework serves/renders the UI.
+
+# For your current application, I would not automatically move the same operation into both a page route and API route unless both are needed:
+
+# /auth/login-page: serves HTML.
+# /auth/token: performs login and returns a token.
+# /todos/todo-page: serves the Todo HTML page.
+# /todos/todo: returns/manages Todo JSON.
+
+
+
+### Pages ###
+# NOTE: Page/UI routes return HTML for the browser.
+
+# Browser GET /auth/login-page
+# -> FastAPI renders login.html
+# -> Browser receives HTML
+@router.get("/login-page")
+def render_login_page(request: Request):
+    return templates.TemplateResponse(request=request, name="login.html", context={})
+
+
+### Endpoints ###
+# NOTE: API/data routes return JSON or status codes for data operations.
 def authenticate_user(username: str, password: str, db):
     user = db.query(Users).filter(Users.username == username).first()
     if not user:
