@@ -1,6 +1,6 @@
 # Now This is the todos route file, everything we did in main.py is now here having todos route.
 
-from fastapi import APIRouter, Depends, HTTPException, Path
+from fastapi import APIRouter, Depends, HTTPException, Path, Request
 from starlette import status
 from models import Todos
 from database import sessionLocal
@@ -8,7 +8,11 @@ from typing import Annotated
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, Field
 from .auth import get_current_user
+from starlette.responses import RedirectResponse # This redirect response will help us to redirect users on different urls, say if user is not logged in and tries to access todo page then we can redirect him to login page.
+from fastapi.templating import Jinja2Templates
 
+
+templates = Jinja2Templates(directory="templates")
 
 router = APIRouter(
      prefix="/todos",
@@ -50,6 +54,29 @@ class TodoRequest(BaseModel):
     complete: bool
 
 
+def redirect_to_login():
+     redirect_response = RedirectResponse(url="/auth/login-page", status_code=status.HTTP_302_FOUND)
+     redirect_response.delete_cookie(key="access_token") # Deleting the cookie is not necessary when no cookie exists, but it is safe and useful as cleanup
+     return redirect_response
+
+#### Pages ####
+@router.get("/todo-page")
+async def render_todo_page(request: Request, db: db_dependency):
+    try:
+         user = await get_current_user(request.cookies.get("access_token"))
+         if user is None:
+              return redirect_to_login()
+
+         todos = db.query(Todos).filter(Todos.owner_id == user.get("id")).all() # all the todos belonging to user
+
+         return templates.TemplateResponse(request=request, name="todo.html", context={"todos": todos, "user": user})
+
+    except:
+         return redirect_to_login()
+
+
+
+#### Endpoints ####
 @router.get("/", status_code=status.HTTP_200_OK)
 async def read_all(user: user_dependency, db: db_dependency): # equivalent to -> db: Annotated[Session, Depends(get_db)]
     if user is None:
